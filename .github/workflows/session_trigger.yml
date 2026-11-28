@@ -1,0 +1,63 @@
+name: F1 Session Trigger
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: f1-session-trigger
+  cancel-in-progress: false
+
+jobs:
+  check-session:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Read last processed session
+        id: previous
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          key=$(gh variable get F1_LAST_SESSION_KEY \
+            --repo "$GITHUB_REPOSITORY" 2>/dev/null || true)
+          echo "key=$key" >> "$GITHUB_OUTPUT"
+
+      - name: Check F1 session status
+        id: session
+        env:
+          LAST_SESSION_KEY: ${{ steps.previous.outputs.key }}
+        run: python session_trigger.py
+
+      - name: Run existing scraper
+        if: steps.session.outputs.run == 'true'
+        run: python current.py
+        # Copy the existing workflow's dependency setup
+        # and scraper secrets into this job.
+
+      - name: Remember successful session
+        if: steps.session.outputs.run == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SESSION_KEY: ${{ steps.session.outputs.session_key }}
+        run: |
+          if gh variable get F1_LAST_SESSION_KEY \
+              --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh variable set F1_LAST_SESSION_KEY \
+              --repo "$GITHUB_REPOSITORY" \
+              --body "$SESSION_KEY"
+          else
+            gh variable set F1_LAST_SESSION_KEY \
+              --repo "$GITHUB_REPOSITORY" \
+              --body "$SESSION_KEY"
+          fi
