@@ -60,7 +60,7 @@ jobs:
         if: ${{ inputs.force_markdown != true }}
         env:
           F1_ROUND_OFFSET: ${{ inputs.round_offset || '0' }}
-          F1_FORCE_UPDATE: ${{ github.event_name == 'workflow_dispatch' && '1' || '0' }}
+          F1_FORCE_UPDATE: "0"
         run: python scripts/current.py
 
       - name: Validate and compare session data
