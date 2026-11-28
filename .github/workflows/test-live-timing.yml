@@ -1,0 +1,90 @@
+name: Test F1 Live Timing
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install connection libraries
+        run: pip install requests websocket-client
+
+      - name: Test live timing subscription
+        shell: python
+        run: |
+          import json
+          import time
+          from urllib.parse import urlencode
+
+          import requests
+          import websocket
+
+          base = "https://livetiming.formula1.com/signalr"
+          hubs = json.dumps([{"name": "streaming"}])
+          common = {
+              "clientProtocol": "1.5",
+              "connectionData": hubs,
+          }
+
+          print("Negotiating SignalR connection...")
+          response = requests.get(
+              f"{base}/negotiate",
+              params=common,
+              timeout=20,
+          )
+          response.raise_for_status()
+          negotiation = response.json()
+
+          token = negotiation["ConnectionToken"]
+          params = {
+              **common,
+              "transport": "webSockets",
+              "connectionToken": token,
+              "tid": "1",
+          }
+
+          url = (
+              "wss://livetiming.formula1.com/signalr/connect?"
+              + urlencode(params)
+          )
+
+          print("Opening WebSocket...")
+          ws = websocket.create_connection(url, timeout=20)
+
+          try:
+              subscription = {
+                  "H": "Streaming",
+                  "M": "Subscribe",
+                  "A": [["SessionStatus", "SessionInfo"]],
+                  "I": 1,
+              }
+              ws.send(json.dumps(subscription))
+              print("Subscribed to SessionStatus and SessionInfo")
+
+              deadline = time.monotonic() + 90
+              while time.monotonic() < deadline:
+                  ws.settimeout(15)
+                  try:
+                      message = ws.recv()
+                  except websocket.WebSocketTimeoutException:
+                      print("Waiting for messages...")
+                      continue
+
+                  if not message:
+                      break
+
+                  print("Received:", message, flush=True)
+
+          finally:
+              ws.close()
+              print("Connection closed.")
