@@ -1,3 +1,4 @@
+
 name: F1 Current Session Data
 
 on:
@@ -56,13 +57,13 @@ jobs:
           fi
 
       - name: Build current session data
-        if: inputs.force_markdown != true
+        if: ${{ inputs.force_markdown != true }}
         env:
-          F1_ROUND_OFFSET: ${{ github.event.inputs.round_offset || '0' }}
+          F1_ROUND_OFFSET: ${{ inputs.round_offset || '0' }}
           F1_FORCE_UPDATE: ${{ github.event_name == 'workflow_dispatch' && '1' || '0' }}
         run: python scripts/current.py
 
-      - name: Check for data changes
+      - name: Validate and compare session data
         id: compare
         run: |
           python - <<'PY'
@@ -70,27 +71,44 @@ jobs:
           import os
           from pathlib import Path
 
-          old = json.loads(Path("/tmp/current-before.json").read_text())
-          new = json.loads(Path("current.json").read_text())
+          current_path = Path("current.json")
+          if not current_path.is_file():
+              raise SystemExit("current.json does not exist.")
 
+          try:
+              old = json.loads(
+                  Path("/tmp/current-before.json").read_text()
+              )
+              new = json.loads(current_path.read_text())
+          except (OSError, json.JSONDecodeError) as exc:
+              raise SystemExit(f"Could not read session JSON: {exc}")
+
+          if not isinstance(old, dict) or not isinstance(new, dict):
+              raise SystemExit("Session JSON must contain an object.")
+
+          drivers = new.get("drivers", [])
+          if not isinstance(drivers, list):
+              raise SystemExit("current.json drivers must be a list.")
+
+          # Ignore timestamp-only changes.
           old.pop("updated_at_utc", None)
           new.pop("updated_at_utc", None)
 
           changed = old != new
-          drivers = new.get("drivers", [])
 
-          grid_count = sum(
-              1
-              for driver in drivers
-              if any(
-                  str(driver.get(field) or "").strip().isdigit()
-                  and int(str(driver.get(field)).strip()) > 0
-                  for field in ("grid", "qualy")
-              )
-          )
+          def has_position(driver):
+              if not isinstance(driver, dict):
+                  return False
+              for field in ("grid", "qualy"):
+                  value = str(driver.get(field) or "").strip()
+                  if value.isdigit() and int(value) > 0:
+                      return True
+              return False
 
+          grid_count = sum(has_position(driver) for driver in drivers)
           grid_ready = grid_count >= 10
           results_ready = new.get("race_results_published") is True
+          old_results_ready = old.get("race_results_published") is True
 
           print(f"Data changed: {changed}")
           print(f"Grid ready: {grid_ready} ({grid_count} drivers)")
@@ -100,15 +118,26 @@ jobs:
               output.write(f"changed={'true' if changed else 'false'}\n")
               output.write(f"grid_ready={'true' if grid_ready else 'false'}\n")
               output.write(f"results_ready={'true' if results_ready else 'false'}\n")
+              output.write(f"old_results_ready={'true' if old_results_ready else 'false'}\n")
+
           PY
 
       - name: Generate Markdown race report
         id: markdown
-        if: inputs.force_markdown == true || (steps.compare.outputs.results_ready == 'true' && (steps.compare.outputs.changed == 'true' || hashFiles('markdown.md') == ''))
+        if: >-
+          ${{ inputs.force_markdown == true ||
+              (steps.compare.outputs.results_ready == 'true' &&
+              (steps.compare.outputs.changed == 'true' ||
+              hashFiles('markdown.md') == '')) }}
         run: python scripts/markdown.py
 
       - name: Push data to Google Sheets
-        if: (steps.compare.outputs.grid_ready == 'true' || steps.compare.outputs.results_ready == 'true') && (steps.compare.outputs.changed == 'true' || inputs.force_sheets == true)
+        if: >-
+          ${{ inputs.force_markdown != true &&
+              (steps.compare.outputs.grid_ready == 'true' ||
+              steps.compare.outputs.results_ready == 'true') &&
+              (steps.compare.outputs.changed == 'true' ||
+              inputs.force_sheets == true) }}
         env:
           GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
           PUSHOVER_USER_KEY: ${{ secrets.PUSHOVER_USER_KEY }}
@@ -116,12 +145,16 @@ jobs:
         run: python scripts/push_to_sheets.py
 
       - name: Commit current.json and Markdown changes
-        if: steps.compare.outputs.changed == 'true' || inputs.force_markdown == true || steps.markdown.outcome == 'success'
+        if: >-
+          ${{ steps.compare.outputs.changed == 'true' ||
+              inputs.force_markdown == true ||
+              steps.markdown.outcome == 'success' }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
           git add current.json
+
           if [ -f markdown.md ]; then
             git add markdown.md
           fi
@@ -135,7 +168,11 @@ jobs:
           git push
 
       - name: Notify Pushover - Race Results Updated
-        if: success() && steps.compare.outputs.changed == 'true' && steps.compare.outputs.results_ready == 'true'
+        if: >-
+          ${{ success() &&
+              inputs.force_markdown != true &&
+              steps.compare.outputs.results_ready == 'true' &&
+              steps.compare.outputs.old_results_ready != 'true' }}
         env:
           PUSHOVER_USER_KEY: ${{ secrets.PUSHOVER_USER_KEY }}
           PUSHOVER_API_TOKEN: ${{ secrets.PUSHOVER_API_TOKEN }}
