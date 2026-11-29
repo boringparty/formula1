@@ -33,7 +33,9 @@ DRIVER_NAME_MAP = {
 TEAM_NAME_MAP = {
     'alpine': 'Alpine', 'aston martin': 'Aston Martin', 'audi': 'Audi', 'cadillac': 'Cadillac',
     'ferrari': 'Ferrari', 'haas': 'Haas', 'mclaren': 'McLaren', 'mercedes': 'Mercedes',
-    'rb': 'RB', 'red bull': 'Red Bull', 'williams': 'Williams', 'sauber': 'Sauber'
+    'rb': 'Racing Bulls', 'rb f1 team': 'Racing Bulls', 'racing bulls': 'Racing Bulls',
+    'red bull': 'Red Bull', 'red bull racing': 'Red Bull',
+    'alpine f1 team': 'Alpine', 'haas f1 team': 'Haas', 'cadillac f1 team': 'Cadillac', 'williams': 'Williams', 'sauber': 'Sauber'
 }
 
 TIMEOUT = 30
@@ -712,7 +714,19 @@ def main():
                     'constructorName': official.get('constructorName', ''),
                 }
 
-        merged = {str(d.get('driverId', '')): dict(d) for d in existing_drivers if d.get('driverId')}
+        # Prefer canonical Jolpica IDs over official_* placeholders for the
+        # same car. Old snapshots can already contain both representations.
+        canonical_numbers = {
+            num_key(info.get('number', '')) for driver_id, info in qual_map.items()
+            if not driver_id.startswith('official_') and info.get('number')
+        }
+        merged = {
+            str(d.get('driverId', '')): dict(d) for d in existing_drivers
+            if d.get('driverId') and not (
+                str(d.get('driverId', '')).startswith('official_')
+                and num_key(d.get('no', '')) in canonical_numbers
+            )
+        }
         for d_id, q_info in qual_map.items():
             meta = qual_metadata.get(d_id, {})
             number = q_info.get('number', '')
