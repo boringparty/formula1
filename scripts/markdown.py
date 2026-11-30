@@ -7,7 +7,7 @@ import logging
 import os
 import re
 import sys
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
@@ -162,26 +162,6 @@ def discover_f1_race_name(race_name: str, round_no: str = "") -> tuple[int, str]
     return None
 
 
-def discover_f1_race_name(race_name: str, round_no: str = "") -> tuple[int, str] | None:
-    html = fetch_text(f"{F1_RESULTS}/races")
-    if not html:
-        return None
-    wanted = norm(race_name.replace("Grand Prix", ""))
-    pattern = re.compile(rf"/en/results/{SEASON}/races/(\d+)/([a-z0-9-]+)")
-    found: list[tuple[int, str]] = []
-    for match in pattern.finditer(html):
-        item = (int(match.group(1)), match.group(2))
-        if item not in found:
-            found.append(item)
-    for race_id, slug in found:
-        slug_key = norm(slug)
-        if slug_key == wanted or slug_key in wanted or wanted in slug_key:
-            return race_id, slug
-    if round_no.isdigit() and 1 <= int(round_no) <= len(found):
-        return found[int(round_no) - 1]
-    return None
-
-
 def discover_f1_race(current: dict) -> tuple[int, str] | None:
     return discover_f1_race_name(str(current.get("race_name", "")), str(current.get("round", "")))
 
@@ -293,18 +273,37 @@ def pad_table(headers: list[str], rows: list[list[str]], aligns: list[str]) -> s
 
 
 def date_range_from_season(current: dict, meta: dict) -> str:
-    # Prefer weekend date metadata if the season JSON contains it.
+    """Format the weekend using the earliest scheduled session and race date."""
     for key in ("weekend", "weekend_dates", "date_range"):
         value = meta.get(key)
         if isinstance(value, str) and value:
             return value
-    # Otherwise use official F1 race date; don't invent a weekend span.
-    date = clean(meta.get("date") or current.get("date"))
+
+    raw_date = clean(meta.get("date") or current.get("date"))
     try:
-        dt = datetime.strptime(date, "%Y-%m-%d")
-        return dt.strftime("%B %-d, %Y")
+        end = date.fromisoformat(raw_date)
     except ValueError:
-        return date
+        return raw_date
+
+    starts = []
+    for key in ("FirstPractice", "SecondPractice", "ThirdPractice",
+                "Sprint", "SprintQualifying", "SprintShootout", "Qualifying"):
+        session = meta.get(key, {})
+        if isinstance(session, dict) and session.get("date"):
+            try:
+                starts.append(date.fromisoformat(str(session["date"])))
+            except ValueError:
+                logging.warning("Invalid %s date: %s", key, session["date"])
+
+    start = min(starts) if starts else end - timedelta(days=2)
+    if start > end:
+        start = end - timedelta(days=2)
+
+    if start.year != end.year:
+        return f"{start:%B} {start.day}, {start.year}–{end:%B} {end.day}, {end.year}"
+    if start.month != end.month:
+        return f"{start:%B} {start.day}–{end:%B} {end.day}, {end.year}"
+    return f"{start:%B} {start.day}–{end.day}, {end.year}"
 
 
 def find_next_race(current: dict) -> dict:
@@ -329,7 +328,7 @@ def build_report(current: dict, season_doc: Any) -> str:
         base = f"{F1_RESULTS}/races/{race_id}/{slug}"
         race_url = f"https://www.formula1.com/en/racing/{SEASON}/{slug}"
     else:
-        race_id, slug = None, norm(current.get("race_name", "")).lower()
+        race_id, slug = None, re.sub(r"[^a-z0-9]+", "-", clean(current.get("race_name", "")).lower().replace(" grand prix", "")).strip("-")
         base = ""
         race_url = f"https://www.formula1.com/en/racing/{SEASON}/{slug}"
 
@@ -408,7 +407,8 @@ def build_report(current: dict, season_doc: Any) -> str:
     event_date = date_range_from_season(current, meta)
     if base:
         scraped_date, scraped_circuit = official_event_details(f"{base}/race-result")
-        event_date = scraped_date or event_date
+        # Official page date regex can match unrelated events.
+        event_date = event_date.lstrip()
         circuit_name = scraped_circuit or circuit_name
     race_name = clean(current.get("race_name", "Grand Prix"))
     source_suffix = f"{race_id}/{slug}" if race_id else ""
@@ -466,11 +466,11 @@ def build_report(current: dict, season_doc: Any) -> str:
         next_url = f"https://www.formula1.com/en/racing/{SEASON}/{next_slug}"
         next_name = clean(next_race.get("raceName", ""))
         next_circuit = clean(circuit_next.get("circuitName", ""))
-        next_date = clean(next_race.get("date", ""))
+        next_date = date_range_from_season({}, next_race)
         if next_page:
             next_base = f"{F1_RESULTS}/races/{next_page[0]}/{next_page[1]}/race-result"
             scraped_next_date, scraped_next_circuit = official_event_details(next_base)
-            next_date = scraped_next_date or next_date
+            # Keep schedule-derived dates.
             next_circuit = scraped_next_circuit or next_circuit
         lines += [
             "**Next race:**",
