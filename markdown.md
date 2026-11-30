@@ -1,6 +1,6 @@
 **[Qatar Grand Prix](https://www.formula1.com/en/racing/2026/qatar)**
 Lusail International Circuit
-January 27-29, 2026
+November 27–29, 2026
 
 ------
 
@@ -72,4 +72,4 @@ Source: [F1.com](https://www.formula1.com/en/results/2026/races/1301/qatar/race-
 **Next race:**
 **[Abu Dhabi Grand Prix](https://www.formula1.com/en/racing/2026/abu-dhabi)**
 Yas Marina Circuit
-January 4-6, 2026
+December 4–6, 2026
