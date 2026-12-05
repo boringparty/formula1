@@ -4,13 +4,13 @@
   "race_name": "Abu Dhabi Grand Prix",
   "date": "2026-12-06",
   "time": "13:00:00Z",
-  "updated_at_utc": "2026-12-05T15:32:51.652487+00:00",
+  "updated_at_utc": "2026-12-05T21:02:16.239511+00:00",
   "qualifying_results_published": true,
   "race_results_published": false,
   "drivers": [
     {
       "driverName": "Isack Hadjar",
-      "driverId": "official_6",
+      "driverId": "hadjar",
       "code": "HAD",
       "constructorName": "Red Bull",
       "no": "6",
@@ -24,11 +24,12 @@
       "laps": "",
       "pts": "",
       "status": "",
-      "fastestLap": ""
+      "fastestLap": "",
+      "constructorId": "red_bull"
     },
     {
       "driverName": "Kimi Antonelli",
-      "driverId": "official_12",
+      "driverId": "antonelli",
       "code": "ANT",
       "constructorName": "Mercedes",
       "no": "12",
@@ -42,11 +43,12 @@
       "laps": "",
       "pts": "",
       "status": "",
-      "fastestLap": ""
+      "fastestLap": "",
+      "constructorId": "mercedes"
     },
     {
       "driverName": "George Russell",
-      "driverId": "official_63",
+      "driverId": "russell",
       "code": "RUS",
       "constructorName": "Mercedes",
       "no": "63",
@@ -60,11 +62,12 @@
       "laps": "",
       "pts": "",
       "status": "",
-      "fastestLap": ""
+      "fastestLap": "",
+      "constructorId": "mercedes"
     },
     {
       "driverName": "Max Verstappen",
-      "driverId": "official_3",
+      "driverId": "max_verstappen",
       "code": "VER",
       "constructorName": "Red Bull",
       "no": "3",
@@ -78,11 +81,12 @@
       "laps": "",
       "pts": "",
       "status": "",
-      "fastestLap": ""
+      "fastestLap": "",
+      "constructorId": "red_bull"
     },
     {
       "driverName": "Oscar Piastri",
-      "driverId": "official_81",
+      "driverId": "piastri",
       "code": "PIA",
       "constructorName": "McLaren",
       "no": "81",
@@ -96,11 +100,12 @@
       "laps": "",
       "pts": "",
       "status": "",
-      "fastestLap": ""
+      "fastestLap": "",
+      "constructorId": "mclaren"
     },
     {
       "driverName": "Lewis Hamilton",
-      "driverId": "official_44",
+      "driverId": "hamilton",
       "code": "HAM",
       "constructorName": "Ferrari",
       "no": "44",
@@ -114,11 +119,12 @@
       "laps": "",
       "pts": "",
       "status": "",
-      "fastestLap": ""
+      "fastestLap": "",
+      "constructorId": "ferrari"
     },
     {
       "driverName": "Lando Norris",
-      "driverId": "official_1",
+      "driverId": "norris",
       "code": "NOR",
       "constructorName": "McLaren",
       "no": "1",
@@ -132,11 +138,12 @@
       "laps": "",
       "pts": "",
       "status": "",
-      "fastestLap": ""
+      "fastestLap": "",
+      "constructorId": "mclaren"
     },
     {
       "driverName": "Charles Leclerc",
-      "driverId": "official_16",
+      "driverId": "leclerc",
       "code": "LEC",
       "constructorName": "Ferrari",
       "no": "16",
@@ -150,11 +157,12 @@
       "laps": "",
       "pts": "",
       "status": "",
-      "fastestLap": ""
+      "fastestLap": "",
+      "constructorId": "ferrari"
     },
     {
       "driverName": "Arvid Lindblad",
-      "driverId": "official_41",
+      "driverId": "arvid_lindblad",
       "code": "LIN",
       "constructorName": "Racing Bulls",
       "no": "41",
@@ -168,11 +176,12 @@
       "laps": "",
       "pts": "",
       "status": "",
-      "fastestLap": ""
+      "fastestLap": "",
+      "constructorId": "rb"
     },
     {
       "driverName": "Liam Lawson",
-      "driverId": "official_30",
+      "driverId": "lawson",
       "code": "LAW",
       "constructorName": "Racing Bulls",
       "no": "30",
@@ -186,11 +195,12 @@
       "laps": "",
       "pts": "",
       "status": "",
-      "fastestLap": ""
+      "fastestLap": "",
+      "constructorId": "rb"
     },
     {
       "driverName": "Pierre Gasly",
-      "driverId": "official_10",
+      "driverId": "gasly",
       "code": "GAS",
       "constructorName": "Alpine",
       "no": "10",
@@ -204,11 +214,12 @@
       "laps": "",
       "pts": "",
       "status": "",
-      "fastestLap": ""
+      "fastestLap": "",
+      "constructorId": "alpine"
     },
     {
       "driverName": "Nico Hulkenberg",
-      "driverId": "official_27",
+      "driverId": "hulkenberg",
       "code": "HUL",
       "constructorName": "Audi",
       "no": "27",
@@ -222,11 +233,12 @@
       "laps": "",
       "pts": "",
       "status": "",
-      "fastestLap": ""
+      "fastestLap": "",
+      "constructorId": "audi"
     },
     {
       "driverName": "Franco Colapinto",
-      "driverId": "official_43",
+      "driverId": "colapinto",
       "code": "COL",
       "constructorName": "Alpine",
       "no": "43",
@@ -240,11 +252,12 @@
       "laps": "",
       "pts": "",
       "status": "",
-      "fastestLap": ""
+      "fastestLap": "",
+      "constructorId": "alpine"
     },
     {
       "driverName": "Oliver Bearman",
-      "driverId": "official_87",
+      "driverId": "bearman",
       "code": "BEA",
       "constructorName": "Haas",
       "no": "87",
@@ -258,11 +271,12 @@
       "laps": "",
       "pts": "",
       "status": "",
-      "fastestLap": ""
+      "fastestLap": "",
+      "constructorId": "haas"
     },
     {
       "driverName": "Carlos Sainz",
-      "driverId": "official_55",
+      "driverId": "sainz",
       "code": "SAI",
       "constructorName": "Williams",
       "no": "55",
@@ -276,11 +290,12 @@
       "laps": "",
       "pts": "",
       "status": "",
-      "fastestLap": ""
+      "fastestLap": "",
+      "constructorId": "williams"
     },
     {
       "driverName": "Gabriel Bortoleto",
-      "driverId": "official_5",
+      "driverId": "bortoleto",
       "code": "BOR",
       "constructorName": "Audi",
       "no": "5",
@@ -294,11 +309,12 @@
       "laps": "",
       "pts": "",
       "status": "",
-      "fastestLap": ""
+      "fastestLap": "",
+      "constructorId": "audi"
     },
     {
       "driverName": "Alexander Albon",
-      "driverId": "official_23",
+      "driverId": "albon",
       "code": "ALB",
       "constructorName": "Williams",
       "no": "23",
@@ -312,11 +328,12 @@
       "laps": "",
       "pts": "",
       "status": "",
-      "fastestLap": ""
+      "fastestLap": "",
+      "constructorId": "williams"
     },
     {
       "driverName": "Rafael Camara",
-      "driverId": "official_51",
+      "driverId": "rafael_camara",
       "code": "CAM",
       "constructorName": "Haas",
       "no": "51",
@@ -330,11 +347,12 @@
       "laps": "",
       "pts": "",
       "status": "",
-      "fastestLap": ""
+      "fastestLap": "",
+      "constructorId": "haas"
     },
     {
       "driverName": "Fernando Alonso",
-      "driverId": "official_14",
+      "driverId": "alonso",
       "code": "ALO",
       "constructorName": "Aston Martin",
       "no": "14",
@@ -348,11 +366,12 @@
       "laps": "",
       "pts": "",
       "status": "",
-      "fastestLap": ""
+      "fastestLap": "",
+      "constructorId": "aston_martin"
     },
     {
       "driverName": "Lance Stroll",
-      "driverId": "official_18",
+      "driverId": "stroll",
       "code": "STR",
       "constructorName": "Aston Martin",
       "no": "18",
@@ -366,11 +385,12 @@
       "laps": "",
       "pts": "",
       "status": "",
-      "fastestLap": ""
+      "fastestLap": "",
+      "constructorId": "aston_martin"
     },
     {
       "driverName": "Valtteri Bottas",
-      "driverId": "official_77",
+      "driverId": "bottas",
       "code": "BOT",
       "constructorName": "Cadillac",
       "no": "77",
@@ -384,11 +404,12 @@
       "laps": "",
       "pts": "",
       "status": "",
-      "fastestLap": ""
+      "fastestLap": "",
+      "constructorId": "cadillac"
     },
     {
       "driverName": "Sergio Perez",
-      "driverId": "official_11",
+      "driverId": "perez",
       "code": "PER",
       "constructorName": "Cadillac",
       "no": "11",
@@ -402,7 +423,8 @@
       "laps": "",
       "pts": "",
       "status": "",
-      "fastestLap": ""
+      "fastestLap": "",
+      "constructorId": "cadillac"
     }
   ]
 }
