@@ -1,6 +1,6 @@
 {
   "season": 2026,
-  "updated_at_utc": "2026-12-07T10:59:01.380770+00:00",
+  "updated_at_utc": "2026-12-14T16:52:53.554728+00:00",
   "rounds": {
     "19": {
       "round": "19",
@@ -1693,7 +1693,7 @@
       "race_name": "Abu Dhabi Grand Prix",
       "date": "2026-12-06",
       "time": "13:00:00Z",
-      "archived_at_utc": "2026-12-07T10:59:01.380761+00:00",
+      "archived_at_utc": "2026-12-14T16:52:53.554713+00:00",
       "drivers": [
         {
           "driverName": "Max Verstappen",
